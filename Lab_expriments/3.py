@@ -3,22 +3,34 @@ def astaralgo(start_node, stop_node):
     closed_set = set()
     g = {}
     parents = {}
-
     g[start_node] = 0
     parents[start_node] = start_node
-
     while len(open_set) > 0:
         n = None
-
         for v in open_set:
             if n is None or g[v] + heuristic(v) < g[n] + heuristic(n):
                 n = v
-
         if n is None:
             print("Path does not exist!")
             return None
-
-        # If destination node found
+        if n == stop_node or Graph_nodes.get(n) is None:
+            pass
+        else:
+            for (m, weight) in get_neighbors(n):
+                if m not in open_set and m not in closed_set:
+                    open_set.add(m)
+                    parents[m] = n
+                    g[m] = g[n] + weight
+                else:
+                    if g.get(m, float('inf')) > g[n] + weight:
+                        g[m] = g[n] + weight
+                        parents[m] = n
+                        if m in closed_set:
+                            closed_set.remove(m)
+                            open_set.add(m)
+        if n is None:
+            print("Path does not exist!")
+            return None
         if n == stop_node:
             path = []
             while parents[n] != n:
@@ -26,32 +38,12 @@ def astaralgo(start_node, stop_node):
                 n = parents[n]
             path.append(start_node)
             path.reverse()
-
             print("Path found: {}".format(path))
             return path
-
-        # For all neighbors of n
-        neighbors = get_neighbors(n)
-        if neighbors is not None:
-            for (m, weight) in neighbors:
-                if m not in open_set and m not in closed_set:
-                    open_set.add(m)
-                    parents[m] = n
-                    g[m] = g[n] + weight
-                else:
-                    if g[m] > g[n] + weight:
-                        g[m] = g[n] + weight
-                        parents[m] = n
-                        if m in closed_set:
-                            closed_set.remove(m)
-                            open_set.add(m)
-
         open_set.remove(n)
         closed_set.add(n)
-
     print("Path does not exist!")
     return None
-
 
 def get_neighbors(v):
     if v in Graph_nodes:
@@ -59,26 +51,25 @@ def get_neighbors(v):
     else:
         return None
 
-
 def heuristic(n):
     H_dist = {
         'A': 11,
-        'B': 6,
-        'C': 99,
+        'B': 5,
+        'C': 23,
         'D': 1,
         'E': 7,
         'G': 0
     }
     return H_dist[n]
 
-
 Graph_nodes = {
     'A': [('B', 2), ('E', 3)],
     'B': [('C', 1), ('G', 15)],
-    'C': [],
+    'C': None,
     'E': [('D', 6)],
     'D': [('G', 1)],
-    'G': []
+    'G': None
 }
 
+# Example call
 astaralgo('A', 'G')
